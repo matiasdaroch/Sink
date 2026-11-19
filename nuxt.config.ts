@@ -47,6 +47,11 @@ export default defineNuxtConfig({
       maxUrlLength: '16384',
       homeURL: process.env.NUXT_HOME_URL || '',
       linkProxyEnabled: false,
+      // MIK: the dashboard lives on its own host (links.mik.archi) while short links stay on
+      // mik.archi. shortOrigin is the origin short links are built and copied with;
+      // dashboardOrigin is where /dashboard is served. Empty keeps upstream behaviour.
+      shortOrigin: process.env.NUXT_PUBLIC_SHORT_ORIGIN || '',
+      dashboardOrigin: process.env.NUXT_PUBLIC_DASHBOARD_ORIGIN || '',
     },
   },
   routeRules: {

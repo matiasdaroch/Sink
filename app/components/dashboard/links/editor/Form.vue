@@ -25,7 +25,7 @@ const linksSearchStore = useDashboardLinksSearchStore()
 const linksStore = useDashboardLinksStore()
 // MIK customization: renaming a slug while editing
 const keepOldSlug = shallowRef(true)
-const requestUrl = useRequestURL()
+const shortLinkOrigin = useShortLinkOrigin()
 
 const slugValidator = SlugSchema
 const commentValidator = z.string().max(500).optional()
@@ -212,7 +212,7 @@ watch(currentUrl, (url) => {
   void findDuplicateLink(url, generation)
 }, { immediate: true })
 
-const shortDuplicateLink = computed(() => duplicateLink.value ? `${requestUrl.origin}/${duplicateLink.value.slug}` : '')
+const shortDuplicateLink = computed(() => duplicateLink.value ? `${shortLinkOrigin.origin}/${duplicateLink.value.slug}` : '')
 
 const { previewMode } = useRuntimeConfig().public
 const isExpiredLink = computed(() => Boolean(

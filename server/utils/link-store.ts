@@ -28,6 +28,10 @@ export function normalizeSlug(event: H3Event, slug: string): string {
 }
 
 export function buildShortLink(event: H3Event, slug: string): string {
+  // MIK: short links always use the short host, even when created from links.mik.archi.
+  const { shortOrigin } = useRuntimeConfig(event).public
+  if (shortOrigin)
+    return `${shortOrigin.replace(/\/$/, '')}/${slug}`
   return `${getRequestProtocol(event)}://${getRequestHost(event)}/${slug}`
 }
 

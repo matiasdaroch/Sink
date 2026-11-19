@@ -49,7 +49,7 @@ const isSelected = computed(() => selection?.selectedSlugs.value.has(props.link.
 const countersMap = inject(LINKS_COUNTERS_MAP_KEY)
 const counters = computed(() => countersMap?.value?.[props.link.id])
 
-const origin = useRequestURL().origin
+const { origin } = useShortLinkOrigin()
 const shortLink = computed(() => `${origin}/${props.link.slug}`)
 const destinationHost = computed(() => parseURL(props.link.url).host ?? props.link.url)
 const linkIcon = computed(() => `https://unavatar.webp.se/${destinationHost.value}?fallback=https://mik.archi/icon.png`)
