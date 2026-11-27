@@ -2,7 +2,7 @@
      sidebar. Logo, app switcher, the dashboard sections as a segmented switch, the page's own
      actions (teleported into #dashboard-header-actions), then the account menu. -->
 <script setup lang="ts">
-import { Calendar, ChevronDown, Clock, FolderSync, Languages, Laptop, Link as LinkIcon, LogOut, Map as MapIcon, Moon, Sun, Zap } from '@lucide/vue'
+import { Calendar, ChevronDown, Clock, FolderSync, Languages, Laptop, Link as LinkIcon, LogOut, Map as MapIcon, Moon, Send, Sun, Zap } from '@lucide/vue'
 
 const { t, setLocale, locales } = useI18n()
 const colorMode = useColorMode()
@@ -23,6 +23,7 @@ const apps = [
   { name: 'Triggers', desc: 'Gmail labels that start n8n workflows', host: 'triggers.mik.archi', href: 'https://triggers.mik.archi/', icon: Zap },
   { name: 'Links', desc: 'Short links and click counts', host: 'links.mik.archi', href: '/dashboard/links', icon: LinkIcon, current: true },
   { name: 'Meet', desc: 'Booking pages and meetings', host: 'meet.mikarch.com', href: 'https://meet.mikarch.com/dashboard', icon: Clock },
+  { name: 'Sender', desc: 'Contacts and email campaigns', host: 'sender.mik.archi', href: 'https://sender.mik.archi/admin/', icon: Send },
 ]
 
 const initial = computed(() => (userEmail.value || 'R').charAt(0).toUpperCase())
