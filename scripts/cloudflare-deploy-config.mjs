@@ -28,6 +28,14 @@ const deployEnvSchema = z.object({
   // Optional Wrangler preview bucket; falls back to DEPLOY_R2_BUCKET_NAME when R2 is enabled
   DEPLOY_R2_PREVIEW_BUCKET_NAME: optionalName,
   DEPLOY_ANALYTICS_DATASET: defaultName,
+  // MIK: optional comma-separated custom domains, e.g. "mik.archi,links.mik.archi"
+  DEPLOY_CUSTOM_DOMAINS: optionalName,
+  // MIK: optional "true"/"false" overrides for workers_dev and preview_urls
+  DEPLOY_WORKERS_DEV: optionalName,
+  DEPLOY_PREVIEW_URLS: optionalName,
+  // MIK: written into vars when set
+  NUXT_PUBLIC_SHORT_ORIGIN: optionalName,
+  NUXT_PUBLIC_DASHBOARD_ORIGIN: optionalName,
 })
 
 async function loadEnv() {
@@ -86,5 +94,27 @@ if (env.DEPLOY_R2_BUCKET_NAME) {
 else {
   config.r2_buckets = config.r2_buckets.filter(({ binding }) => binding !== 'R2')
 }
+
+if (env.DEPLOY_CUSTOM_DOMAINS) {
+  config.routes = env.DEPLOY_CUSTOM_DOMAINS
+    .split(',')
+    .map(pattern => pattern.trim())
+    .filter(Boolean)
+    .map(pattern => ({ pattern, custom_domain: true }))
+}
+
+if (env.DEPLOY_WORKERS_DEV)
+  config.workers_dev = env.DEPLOY_WORKERS_DEV === 'true'
+
+if (env.DEPLOY_PREVIEW_URLS)
+  config.preview_urls = env.DEPLOY_PREVIEW_URLS === 'true'
+
+const vars = Object.fromEntries(
+  ['NUXT_PUBLIC_SHORT_ORIGIN', 'NUXT_PUBLIC_DASHBOARD_ORIGIN']
+    .filter(key => env[key])
+    .map(key => [key, env[key]]),
+)
+if (Object.keys(vars).length > 0)
+  config.vars = { ...config.vars, ...vars }
 
 await writeFile(outputPath, `${JSON.stringify(config, null, 2)}\n`, 'utf8')

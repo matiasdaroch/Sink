@@ -1,0 +1,66 @@
+name: deploy
+
+# Deploys the "sink" Worker (mik.archi + links.mik.archi) on every push to master.
+# Mirrors `pnpm deploy:worker`: generate wrangler.deploy.jsonc, apply D1 migrations, wrangler deploy.
+
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    env:
+      # Resource IDs (not secrets) live in repo variables, per upstream's "no production IDs in wrangler.jsonc".
+      DEPLOY_D1_DATABASE_ID: ${{ vars.DEPLOY_D1_DATABASE_ID }}
+      DEPLOY_KV_NAMESPACE_ID: ${{ vars.DEPLOY_KV_NAMESPACE_ID }}
+      # MIK hosting: short links on mik.archi, dashboard on links.mik.archi.
+      DEPLOY_CUSTOM_DOMAINS: mik.archi,links.mik.archi
+      DEPLOY_WORKERS_DEV: 'true'
+      DEPLOY_PREVIEW_URLS: 'true'
+      NUXT_PUBLIC_SHORT_ORIGIN: https://mik.archi
+      NUXT_PUBLIC_DASHBOARD_ORIGIN: https://links.mik.archi
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build
+        run: pnpm build
+
+      - name: Generate wrangler.deploy.jsonc
+        run: pnpm deploy:config
+
+      - name: Apply D1 migrations
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          packageManager: pnpm
+          command: d1 migrations apply DB --remote --config wrangler.deploy.jsonc
+
+      - name: Deploy Worker
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          packageManager: pnpm
+          command: deploy .output/server/index.mjs --assets .output/public --config wrangler.deploy.jsonc
